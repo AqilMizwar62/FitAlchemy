@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | FitAlchemy</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background-attachment: fixed;
+      background-size: cover;
+      color: #2d3748;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .auth-section {
+      max-width: 420px;
+      width: 90%;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      text-align: center;
+      z-index: 1;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-section h2 {
+      margin: 0 0 8px 0;
+      color: #2d3748;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .auth-section form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-section input[type="email"],
+    .auth-section input[type="password"],
+    .auth-section input[type="text"] {
+      padding: 14px 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+      font-weight: 500;
+      color: #2d3748;
+      line-height: 1.5;
+    }
+
+    .auth-section input::placeholder {
+      color: #a0aec0;
+      opacity: 1;
+    }
+
+    .auth-section input:focus {
+      border-color: #667eea;
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    #loginMsg, #registerMsg {
+      min-height: 24px;
+      color: #c53030;
+      font-size: 0.95rem;
+      margin-top: 6px;
+      text-align: center;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .auth-section p {
+      margin: 12px 0 0 0;
+      font-size: 1rem;
+      color: #4a5568;
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .auth-section a {
+      color: #5a67d8;
+      text-decoration: none;
+      font-weight: 700;
+      transition: all 0.3s ease;
+    }
+
+    .auth-section a:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .auth-section {
+        padding: 36px 28px;
+        gap: 20px;
+      }
+
+      .auth-section h2 {
+        font-size: 1.5rem;
+      }
+
+      .auth-section input,
+      button {
+        padding: 12px 14px;
+        font-size: 1rem;
+      }
+    }
+
+    #resetPasswordForm {
+      display: none;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px 0 0 0;
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    #resetPasswordForm input[type="text"],
+    #resetPasswordForm input[type="password"] {
+      padding: 14px 16px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #f8f9fa;
+      transition: all 0.3s ease;
+      margin-bottom: 2px;
+    }
+
+    #resetPasswordForm input:focus {
+      border-color: #667eea;
+      outline: none;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    #resetPasswordForm button[type="submit"] {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      padding: 14px 0;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      letter-spacing: 0.3px;
+    }
+
+    #resetPasswordForm button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    #resetPasswordMsg {
+      min-height: 20px;
+      font-size: 0.9rem;
+      margin-top: 4px;
+      text-align: center;
+      color: #e53e3e;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <section class="auth-section">
+    <!-- Login and Register Section -->
+    <div id="loginRegisterSection">
+      <h2>Login</h2>
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email" required>
+        <input type="password" id="loginPassword" placeholder="Password" required>
+        <button type="submit">Login</button>
+      </form>
+      <div id="loginMsg"></div>
+      <p style="margin: 0; font-size: 0.9rem;">
+        <a href="#" id="forgotPasswordLink" style="color: #2d6cdf; text-decoration: none;">Forgot Password?</a>
+      </p>
+
+      <h2>Register</h2>
+      <form id="registerForm">
+        <input type="email" id="registerEmail" placeholder="Email" required>
+        <input type="password" id="registerPassword" placeholder="Password" required>
+        <button type="submit">Register</button>
+      </form>
+      <div id="registerMsg"></div>
+    </div>
+
+    <!-- Password Reset Section (initially hidden) -->
+    <div id="resetSection" style="display: none;">
+      <h2>Reset Password</h2>
+      <form id="requestResetForm">
+        <input type="email" id="resetEmail" placeholder="Enter your email" required>
+        <button type="submit">Send Reset Code</button>
+      </form>
+      <div id="requestResetMsg"></div>
+      
+      <form id="resetPasswordForm" style="display: none;">
+        <input type="text" id="resetCode" placeholder="Enter 6-digit code" maxlength="6" required>
+        <input type="password" id="newPassword" placeholder="New password" required>
+        <input type="password" id="confirmPassword" placeholder="Confirm new password" required>
+        <button type="submit">Reset Password</button>
+      </form>
+      <div id="resetPasswordMsg"></div>
+      
+      <p style="margin: 10px 0 0 0; font-size: 0.9rem;">
+        <a href="#" id="backToLoginLink" style="color: #2d6cdf; text-decoration: none;"> Back to Login</a>
+      </p>
+    </div>
+  </section>
+  <script>
+    
+    document.getElementById('forgotPasswordLink').onclick = function(e) {
+      e.preventDefault();
+      
+      document.getElementById('loginRegisterSection').style.display = 'none';
+      document.getElementById('resetSection').style.display = 'block';
+    };
+
+    document.getElementById('backToLoginLink').onclick = function(e) {
+      e.preventDefault();
+      // Show login/register section and hide reset section
+      document.getElementById('loginRegisterSection').style.display = 'block';
+      document.getElementById('resetSection').style.display = 'none';
+      // Clear forms
+      document.getElementById('requestResetForm').reset();
+      document.getElementById('resetPasswordForm').reset();
+      document.getElementById('requestResetMsg').textContent = '';
+      document.getElementById('resetPasswordMsg').textContent = '';
+    };
+
+    document.getElementById('loginForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      document.getElementById('loginMsg').textContent = data.message;
+      if (res.ok) {
+        localStorage.setItem('loggedIn', 'true');
+        localStorage.setItem('userId', data.userId);
+        window.location.href = 'dashboard.html';
+      }
+    };
+
+    document.getElementById('registerForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('registerEmail').value;
+      const password = document.getElementById('registerPassword').value;
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      document.getElementById('registerMsg').textContent = data.message;
+      if (res.ok) {
+        alert('Registration successful! Please log in.');
+        // Optionally, clear the register form and redirect to login or dashboard
+        document.getElementById('registerEmail').value = '';
+        document.getElementById('registerPassword').value = '';
+      }
+    };
+
+    // Request password reset
+    document.getElementById('requestResetForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      const res = await fetch('/api/request-reset', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      document.getElementById('requestResetMsg').textContent = data.message;
+      if (res.ok) {
+        document.getElementById('requestResetMsg').style.color = '#27ae60';
+        // Show the reset password form
+        document.getElementById('resetPasswordForm').style.display = 'block';
+      } else {
+        document.getElementById('requestResetMsg').style.color = '#e74c3c';
+      }
+    };
+
+    // Reset password with verification code
+    document.getElementById('resetPasswordForm').onsubmit = async function(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      const code = document.getElementById('resetCode').value;
+      const newPassword = document.getElementById('newPassword').value;
+      const confirmPassword = document.getElementById('confirmPassword').value;
+
+      if (newPassword !== confirmPassword) {
+        document.getElementById('resetPasswordMsg').textContent = 'Passwords do not match.';
+        document.getElementById('resetPasswordMsg').style.color = '#e74c3c';
+        return;
+      }
+
+      const res = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ email, code, newPassword })
+      });
+      const data = await res.json();
+      document.getElementById('resetPasswordMsg').textContent = data.message;
+      
+      if (res.ok) {
+        document.getElementById('resetPasswordMsg').style.color = '#27ae60';
+        // Clear forms and go back to login after 2 seconds
+        setTimeout(() => {
+          document.getElementById('backToLoginLink').click();
+        }, 2000);
+      } else {
+        document.getElementById('resetPasswordMsg').style.color = '#e74c3c';
+      }
+    };
+
+    // Auto-format verification code input
+    document.getElementById('resetCode').addEventListener('input', function(e) {
+      this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);
+    });
+  </script>
+</body>
+</html>

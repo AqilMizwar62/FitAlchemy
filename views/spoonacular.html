@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spoonacular Recipe Search</title>
+  <style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    background-attachment: fixed;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+  }
+
+  .nav {
+    width: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: 64px;
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .nav a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 18px 24px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+    display: inline-block;
+    position: relative;
+  }
+
+  .nav a::after {
+    content: '';
+    position: absolute;
+    bottom: 14px;
+    left: 24px;
+    right: 24px;
+    height: 2px;
+    background: #ffffff;
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+
+  .nav a:hover::after,
+  .nav a.active::after {
+    transform: scaleX(1);
+  }
+
+  .nav-logout-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    border-radius: 8px;
+    padding: 8px 24px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+    margin-right: 32px;
+  }
+
+  .nav-logout-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.7);
+    transform: scale(1.05);
+  }
+
+  .centered {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
+    margin-bottom: 40px;
+    width: 100%;
+  }
+
+  h1, h2 {
+    color: #2d3748;
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  input[type="text"],
+  select {
+    font-size: 1rem;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    margin: 0 8px 16px 0;
+    outline: none;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+    font-weight: 500;
+  }
+
+  input[type="text"]:focus,
+  select:focus {
+    border-color: #667eea;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  button {
+    font-size: 1rem;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 12px 0;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  }
+
+  #results {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 28px;
+    width: 100%;
+    margin-top: 30px;
+  }
+
+  #results div {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    width: 340px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: none;
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  #results div:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.2);
+  }
+
+  #results img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    background: #f8f9fa;
+  }
+
+  #results h2 {
+    font-size: 1.3rem;
+    color: #1a202c;
+    margin-bottom: 12px;
+    margin-top: 0;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  #results label {
+    display: block;
+    margin: 12px 0 6px 0;
+    font-size: 1rem;
+    color: #4a5568;
+    font-weight: 600;
+  }
+
+  #results select {
+    width: 90%;
+    margin-bottom: 12px;
+  }
+
+  #results .add-meal-btn {
+    margin-top: 12px;
+    width: 90%;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+  }
+
+  #results .add-meal-btn:hover {
+    box-shadow: 0 8px 25px rgba(245, 87, 108, 0.4);
+    transform: translateY(-2px);
+  }
+
+  #meal-plan-list {
+    margin: 28px 0;
+    padding: 0;
+    width: 370px;
+    max-width: 95vw;
+  }
+
+  #meal-plan-list li {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    margin: 12px 0;
+    padding: 16px 20px;
+    border-radius: 10px;
+    list-style: none;
+    color: #ffffff;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    font-weight: 700;
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+
+  #meal-plan-list li:hover {
+    transform: translateX(4px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+  }
+
+  #meal-plan-list button {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 0.95rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-left: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+  }
+
+  #meal-plan-list button:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+
+  .recommend-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    width: 100%;
+    justify-items: center;
+    margin-bottom: 36px;
+    padding: 0 20px;
+  }
+
+  .recommend-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    padding: 16px;
+    width: 220px;
+    text-align: center;
+    border: none;
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+  }
+
+  .recommend-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.2);
+  }
+
+  .recommend-card img {
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    background: #f8f9fa;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .recommend-card-title {
+    margin-top: 8px;
+    font-weight: 700;
+    color: #2d3748;
+    font-size: 1.1rem;
+  }
+
+  .tagline {
+    color: #2d3748;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 28px;
+    text-align: center;
+    margin-top: 40px;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 20px;
+    width: 100%;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+  }
+
+  @media (max-width: 1100px) {
+    .recommend-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .recommend-grid {
+      grid-template-columns: 1fr;
+      padding: 0 10px;
+    }
+
+    #results div,
+    #meal-plan-list {
+      width: 98vw;
+      min-width: unset;
+      padding: 16px;
+    }
+
+    .centered {
+      margin-top: 18px;
+      margin-bottom: 18px;
+    }
+
+    #results img {
+      height: 140px;
+    }
+  }
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .modal-content {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 480px;
+    width: 95vw;
+    padding: 32px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+    font-size: 1.05rem;
+  }
+
+  .modal-content h2 {
+    color: #2d3748;
+    margin-top: 0;
+    margin-bottom: 16px;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .modal-content img {
+    width: 100%;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .modal-content .close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #667eea;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .modal-content .close-btn:hover {
+    background: #764ba2;
+    transform: scale(1.05);
+  }
+
+  .modal-content .nutrition-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  .modal-content .nutrition-table th,
+  .modal-content .nutrition-table td {
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    text-align: left;
+    font-size: 0.95rem;
+  }
+
+  .modal-content .nutrition-table th {
+    background: #f8f9fa;
+    color: #2d3748;
+    font-weight: 700;
+  }
+
+  .modal-content ul {
+    margin: 0 0 12px 20px;
+    padding: 0;
+  }
+
+  .modal-content li {
+    margin-bottom: 6px;
+    line-height: 1.5;
+    color: #4a5568;
+    margin-bottom: 4px;
+  }
+
+  .view-details-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+  }
+
+  .view-details-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+  }
+  </style>
+</head>
+
+<body>
+  <nav class="nav">
+    <ul>
+      <li><a href="/dashboard.html">Home</a></li>
+      <li><a href="/wger.html">Wger</a></li>
+      <li><a href="/spoonacular.html" class="active">Spoonacular</a></li>
+    </ul>
+    <button onclick="logout()" class="nav-logout-btn">Logout</button>
+  </nav>
+
+  <div class="tagline">
+    🎯 Your meal, your rules — Start customizing now!
+  </div>
+
+  <div class="centered">
+    <h1>Recommended Meals</h1>
+    <div id="recommendations-row" class="recommend-grid"></div>
+  </div>
+
+  <div class="centered">
+    <h1>Search Recipes</h1>
+    <input type="text" id="search" placeholder="Search for recipes...">
+    <button onclick="searchRecipes()">Search</button>
+    <div id="results"></div>
+  </div>
+
+  <div class="centered">
+    <h2>Your Meal Plan</h2>
+    <ul id="meal-plan-list"></ul>
+    <button id="save-mealplan-btn" style="margin-top:18px;font-size:1.1em;font-weight:700;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:#fff;border:none;border-radius:8px;padding:14px 32px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(102, 126, 234, 0.3);letter-spacing:1px;">Save Meal Plan</button>
+  </div>
+
+  <div id="modal-root"></div>
+
+<script>
+// Redirect to login if not logged in
+if (localStorage.getItem('loggedIn') !== 'true') {
+  window.location.href = 'login.html';
+}
+
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const meals = ["Breakfast", "Lunch", "Dinner"];
+let mealPlan = [];
+let lastResults = [];
+let isInitialLoad = true; // Flag to prevent popup on initial load
+
+function renderMealPlan(showPopup = false) {
+  const list = document.getElementById('meal-plan-list');
+  list.innerHTML = '';
+  mealPlan.forEach((item, idx) => {
+    const li = document.createElement('li');
+    li.textContent = `${item.day} - ${item.meal}: ${item.title}`;
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = "Remove";
+    removeBtn.style.marginLeft = "10px";
+    removeBtn.onclick = () => {
+      mealPlan.splice(idx, 1);
+      renderMealPlan(true); // Show popup when user removes item
+    };
+    li.appendChild(removeBtn);
+    list.appendChild(li);
+  });
+  
+  // Only save to API and show popup if explicitly requested (not on initial load)
+  if (showPopup && !isInitialLoad) {
+    const userId = localStorage.getItem('userId');
+    fetch('/api/mealplan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, mealPlan })
+    }).then(response => response.json())
+      .then(data => {
+        if (data.message) {
+          const popup = document.createElement('div');
+          popup.textContent = data.message;
+          popup.style.position = "fixed";
+          popup.style.top = "32px";
+          popup.style.left = "50%";
+          popup.style.transform = "translateX(-50%)";
+          popup.style.background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+          popup.style.color = "#fff";
+          popup.style.fontWeight = "700";
+          popup.style.fontSize = "1.15em";
+          popup.style.padding = "18px 36px";
+          popup.style.borderRadius = "12px";
+          popup.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.3)";
+          popup.style.zIndex = "9999";
+          popup.style.transition = "opacity 0.3s";
+          document.body.appendChild(popup);
+
+          setTimeout(() => {
+            popup.style.opacity = "0";
+            setTimeout(() => document.body.removeChild(popup), 400);
+          }, 1800);
+        }
+      });
+  }
+}
+
+function renderRecommendations(recipes) {
+  const recDiv = document.getElementById('recommendations-row');
+  recDiv.innerHTML = "";
+  const withImages = recipes.filter(r =>
+    r.image &&
+    /\.(jpg|jpeg|png|gif)$/i.test(r.image)
+  );
+  const shuffled = withImages.sort(() => 0.5 - Math.random());
+  const selected = shuffled.slice(0, 8);
+  selected.forEach(recipe => {
+    const card = document.createElement('div');
+    card.className = "recommend-card";
+    card.innerHTML = `
+      <img src="${recipe.image}" alt="${recipe.title}" 
+           onerror="this.onerror=null;this.src='https://via.placeholder.com/240x120?text=No+Image';">
+      <div class="recommend-card-title">${recipe.title}</div>
+    `;
+    recDiv.appendChild(card);
+  });
+}
+
+async function searchRecipes() {
+  const query = document.getElementById("search").value;
+  const res = await fetch(`/api/search?query=${query}`);
+  const data = await res.json();
+  lastResults = data.results.filter(recipe => recipe.image); // Only keep recipes with images
+
+  renderRecommendations(lastResults);
+
+  const resultsDiv = document.getElementById("results");
+  resultsDiv.innerHTML = "";
+
+  if (lastResults.length === 0) {
+    resultsDiv.innerHTML = `<div style="color:#ef5350;font-size:1.2em;margin-top:20px;">No recipes found for "<b>${query}</b>". Please try another keyword.</div>`;
+    return;
+  }
+
+  lastResults.forEach(recipe => {
+    const div = document.createElement("div");
+    div.innerHTML = `
+      <h2>${recipe.title}</h2>
+      <img src="${recipe.image}" alt="${recipe.title}" width="200"
+           onerror="this.onerror=null;this.src='https://via.placeholder.com/200x120?text=No+Image';"><br>
+      <label>Day:
+        <select class="day-select">
+          ${days.map(day => `<option value="${day}">${day}</option>`).join('')}
+        </select>
+      </label>
+      <label>Meal:
+        <select class="meal-select">
+          ${meals.map(meal => `<option value="${meal}">${meal}</option>`).join('')}
+        </select>
+      </label>
+      <button class="add-meal-btn">Add to Meal Plan</button>
+      <button class="view-details-btn">View Details</button>
+    `;
+    div.querySelector('.add-meal-btn').onclick = function() {
+      const day = div.querySelector('.day-select').value;
+      const meal = div.querySelector('.meal-select').value;
+      mealPlan.push({
+        title: recipe.title,
+        image: recipe.image,
+        day,
+        meal
+      });
+      renderMealPlan(true); // Show popup when user adds meal
+    };
+    div.querySelector('.view-details-btn').onclick = function() {
+      showRecipeModal(recipe.id);
+    };
+    resultsDiv.appendChild(div);
+  });
+}
+
+async function loadRecommendedMeals() {
+  const res = await fetch(`/api/recommend`);
+  const data = await res.json();
+  const recipes = (data.recipes || []).filter(r => r.image);
+  renderRecommendations(recipes);
+}
+
+// Restore mealPlan from localStorage on page load
+const userId = localStorage.getItem('userId');
+fetch('/api/mealplan?userId=' + userId)
+  .then(response => response.json())
+  .then(data => {
+    mealPlan = data.map(item => ({
+      title: item.title,
+      image: item.image,
+      day: item.day,
+      meal: item.meal
+    }));
+    renderMealPlan(false); // Don't show popup on initial load
+    isInitialLoad = false; // Set flag to false after initial load
+  });
+
+// Save Meal Plan button with popup notification
+document.getElementById('save-mealplan-btn').onclick = function() {
+  // Save to localStorage (already done in renderMealPlan, but for clarity)
+  renderMealPlan(true); // Show popup when user explicitly saves
+};
+
+window.onload = function() {
+  loadRecommendedMeals();
+  // renderMealPlan() is already called in the fetch above, so we don't need to call it again
+};
+
+document.getElementById('search').addEventListener('keydown', function(event) {
+  if (event.key === 'Enter') {
+    searchRecipes();
+  }
+});
+
+// Logout function
+function logout() {
+  localStorage.removeItem('loggedIn');
+  localStorage.removeItem('userId');
+  window.location.href = 'login.html';
+}
+
+function showRecipeModal(recipeId) {
+  // Remove any existing modal
+  const oldModal = document.getElementById('modal-overlay');
+  if (oldModal) oldModal.remove();
+
+  // Show loading modal
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-overlay';
+  overlay.innerHTML = `<div class="modal-content"><div>Loading...</div></div>`;
+  document.body.appendChild(overlay);
+
+  fetch(`/api/recipe/${recipeId}`)
+    .then(res => res.json())
+    .then(data => {
+      let nutritionHtml = '';
+      if (data.nutrition && data.nutrition.nutrients) {
+        nutritionHtml = `<h3>Nutrition</h3><table class='nutrition-table'><tr><th>Name</th><th>Amount</th></tr>` +
+          data.nutrition.nutrients.slice(0, 6).map(n => `<tr><td>${n.name}</td><td>${n.amount} ${n.unit}</td></tr>`).join('') +
+          `</table>`;
+      }
+      let ingredientsHtml = '';
+      if (data.extendedIngredients) {
+        ingredientsHtml = `<h3>Ingredients</h3><ul>` +
+          data.extendedIngredients.map(i => `<li>${i.original}</li>`).join('') + `</ul>`;
+      }
+      let instructionsHtml = '';
+      if (data.instructions) {
+        instructionsHtml = `<h3>Instructions</h3><div style='white-space:pre-line;'>${data.instructions}</div>`;
+      } else if (data.analyzedInstructions && data.analyzedInstructions.length) {
+        instructionsHtml = `<h3>Instructions</h3><ol>` +
+          data.analyzedInstructions[0].steps.map(s => `<li>${s.step}</li>`).join('') + `</ol>`;
+      }
+      overlay.innerHTML = `<div class="modal-content">
+        <button class='close-btn' onclick='document.getElementById("modal-overlay").remove()'>Close</button>
+        <h2>${data.title}</h2>
+        <img src="${data.image}" alt="${data.title}">
+        ${ingredientsHtml}
+        ${instructionsHtml}
+        ${nutritionHtml}
+      </div>`;
+    })
+    .catch(() => {
+      overlay.innerHTML = `<div class="modal-content"><button class='close-btn' onclick='document.getElementById("modal-overlay").remove()'>Close</button><div style='color:red;'>Failed to load recipe details.</div></div>`;
+    });
+}
+</script>
+</body>
+</html>

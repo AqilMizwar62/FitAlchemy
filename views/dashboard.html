@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FitAlchemy Dashboard</title>
+  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background-attachment: fixed;
+      color: #2d3748;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      color: #2d3748;
+      text-align: center;
+      margin-top: 28px;
+      margin-bottom: 32px;
+      letter-spacing: -0.5px;
+      font-size: 2.2rem;
+      font-weight: 700;
+    }
+
+    .dashboard-section {
+      max-width: 900px;
+      margin: 0 auto 48px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+      padding: 40px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      width: 90%;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    section {
+      margin-bottom: 0;
+    }
+
+    section h2 {
+      color: #2d3748;
+      margin: 0 0 20px 0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      padding: 24px;
+      margin-bottom: 16px;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s ease;
+      line-height: 1.6;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(102, 126, 234, 0.25);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .card button {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+    }
+
+    .card button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.05);
+    }
+
+    #quote-section {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 8px 20px rgba(245, 87, 108, 0.15);
+      margin-bottom: 0;
+      transition: all 0.3s ease;
+    }
+
+    #quote-section:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(245, 87, 108, 0.25);
+    }
+
+    #quote-section h2 {
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    #quote-text {
+      font-size: 1.15rem;
+      color: #ffffff;
+      margin-bottom: 16px;
+      min-height: 32px;
+      font-style: italic;
+      line-height: 1.7;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    #quote-section button {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+    }
+
+    #quote-section button:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.05);
+    }
+
+    #favorites-section {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    #favorites-section h4 {
+      color: #2d3748;
+      margin: 0 0 12px 0;
+      margin-top: 20px;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    #favorites-section h4:first-child {
+      margin-top: 0;
+    }
+
+    #favorites-section ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    #favorites2d3748;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      line-height: 1.6;
+      font-weight: 500px;
+      line-height: 1.5;
+    }
+
+    button[onclick="logout()"] {
+      background: #ef5350 !important;
+      color: #fff !important;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 28px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(239, 83, 80, 0.25);
+      letter-spacing: 0.3px;
+    }
+
+    button[onclick="logout()"]:hover {
+      background: #e53935 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(239, 83, 80, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-section {
+        padding: 28px 24px;
+        gap: 32px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dashboard-section {
+        padding: 20px 16px;
+        gap: 24px;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+        margin-top: 20px;
+        margin-bottom: 24px;
+      }
+
+      section h2 {
+        font-size: 1.2rem;
+      }
+
+      button[onclick="logout()"] {
+        padding: 10px 24px;
+        font-size: 0.95rem;
+      }
+    }
+
+    .nav {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+      animation: slideDown 0.5s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-100%);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .nav ul {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      margin: 0 auto;
+      padding: 0;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .nav a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 18px 24px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 14px;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: #ffffff;
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .nav a:hover::after,
+    .nav a.active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      padding: 8px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      margin-right: 32px;
+    }
+
+    .nav-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.05);
+    }
+
+    .fav-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+      background: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .fav-table th,
+    .fav-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .fav-table th {
+      background: #f8f9fa;
+      color: #2d3748;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .fav-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .fav-table td {
+      color: #4a5568;
+      font-size: 1rem;
+    }
+
+    .fav-table td button {
+      font-size: 0.95rem;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 480px;
+      width: 95vw;
+      padding: 32px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+      font-size: 1.05rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-content h2 {
+      color: #2d3748;
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .modal-content img {
+      width: 100%;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-content .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: #667eea;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .modal-content .close-btn:hover {
+      background: #764ba2;
+      transform: scale(1.05);
+    }
+
+    .modal-content .nutrition-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+
+    .modal-content .nutrition-table th,
+    .modal-content .nutrition-table td {
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+
+    .modal-content .nutrition-table th {
+      background: #f8f9fa;
+      color: #2d3748;
+      font-weight: 700;
+    }
+
+    .modal-content ul {
+      margin: 0 0 12px 20px;
+      padding: 0;
+    }
+
+    .modal-content li {
+      margin-bottom: 6px;
+      line-height: 1.5;
+      color: #4a5568;
+    }
+
+    .view-details-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+      color: #fff !important;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+    }
+
+    .view-details-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <ul>
+      <li><a href="/dashboard.html" class="active">Home</a></li>
+      <li><a href="/wger.html">Wger</a></li>
+      <li><a href="/spoonacular.html">Spoonacular</a></li>
+    </ul>
+    <button onclick="logout()" class="nav-logout-btn">Logout</button>
+  </nav>
+  <h1>FitAlchemy Dashboard</h1>
+  <div class="dashboard-section">
+    <section id="quote-section">
+      <h2>Daily Motivation</h2>
+      <p id="quote-text">Loading quote...</p>
+      <button onclick="saveQuote()">Save to Favorites</button>
+    </section>
+
+    <section id="workout-section">
+      <h2>Workout Routine</h2>
+      <div id="workouts">Loading workouts...</div>
+    </section>
+
+    <section id="meal-section">
+      <h2>Meal Plan</h2>
+      <div id="meals">Loading meals...</div>
+    </section>
+
+    <section id="favorites-section">
+      <h2>Favorites</h2>
+      <div id="favorites">No favorites yet.</div>
+    </section>
+  </div>
+
+  <div id="modal-root"></div>
+
+  <script>
+    // Redirect to login if not logged in
+    if (localStorage.getItem('loggedIn') !== 'true') {
+      window.location.href = 'login.html';
+    }
+
+    let quoteIntervalId = null;
+    let quoteRetryCount = 0;
+    const MAX_RETRIES = 3;
+
+    async function showQuote() {
+      try {
+        const quoteRes = await fetch('/api/quote');
+        
+        if (!quoteRes.ok) {
+          const errorData = await quoteRes.json();
+          if (quoteRes.status === 429) {
+            // Rate limit exceeded - stop trying for a while
+            document.getElementById('quote-text').innerHTML =
+              `<span style="color:orange;">Rate limit exceeded. Quotes will resume in 5 minutes.</span>`;
+            // Stop the interval for 5 minutes
+            if (quoteIntervalId) {
+              clearInterval(quoteIntervalId);
+              setTimeout(() => {
+                quoteRetryCount = 0;
+                startQuoteSlideshow();
+              }, 300000); // 5 minutes
+            }
+            return;
+          }
+          throw new Error(errorData.error || 'Failed to fetch quote');
+        }
+        
+        let quote = await quoteRes.json();
+        if (!Array.isArray(quote) || !quote[0]) {
+          throw new Error('Invalid quote data received');
+        }
+        
+        quote = quote[0];
+        const text = quote.q || quote.text || quote.content || quote.quote || "";
+        const author = quote.a || quote.author || quote.name || "";
+        
+        if (text === "" || author === "") {
+          throw new Error('Incomplete quote data');
+        }
+        
+        document.getElementById('quote-text').innerHTML =
+          `<i class="fas fa-quote-left"></i> "${text}" — ${author}`;
+        window.currentQuote = quote;
+        quoteRetryCount = 0; // Reset retry count on success
+        
+      } catch (error) {
+        console.error('Quote error:', error);
+        quoteRetryCount++;
+        
+        if (quoteRetryCount >= MAX_RETRIES) {
+          document.getElementById('quote-text').innerHTML =
+            `<span style="color:red;">Quote service temporarily unavailable. Please try again later.</span>`;
+          // Stop trying for 10 minutes
+          if (quoteIntervalId) {
+            clearInterval(quoteIntervalId);
+            setTimeout(() => {
+              quoteRetryCount = 0;
+              startQuoteSlideshow();
+            }, 600000); // 10 minutes
+          }
+        } else {
+          document.getElementById('quote-text').innerHTML =
+            `<span style="color:orange;">Loading quote... (attempt ${quoteRetryCount}/${MAX_RETRIES})</span>`;
+        }
+      }
+    }
+
+    function startQuoteSlideshow() {
+      showQuote();
+      if (quoteIntervalId) clearInterval(quoteIntervalId);
+      // Restored auto slideshow - 30 seconds interval (compromise between 10s and 2min)
+      quoteIntervalId = setInterval(showQuote, 10000); // 30 seconds
+    }
+
+    async function loadDashboard() {
+      startQuoteSlideshow();
+
+      // Fetch workout routine from your backend (as saved from Wger)
+      const userId = localStorage.getItem('userId');
+      const routineRes = await fetch(`/api/routine?userId=${userId}`);
+      const routine = await routineRes.json();
+
+      const workoutHTML = routine.length
+        ? routine.map(ex =>
+            `<div class="card">
+              <h3><i class="fas fa-dumbbell"></i> ${ex.name} <span style="font-size:0.85em;color:#1976d2;">(${ex.category})</span></h3>
+              <div><b>Day:</b> ${ex.day || ''} &nbsp; <b>Reps:</b> ${ex.reps || ''}</div>
+              ${ex.image ? `<img src="${ex.image}" alt="${ex.name}" style="width:100px;border-radius:8px;margin:8px 0;">` : ''}
+              <p>${ex.description ? ex.description.replace(/<[^>]*>/g, '') : ''}</p>
+            </div>`
+          ).join('')
+        : `<div style="color:#888;">No workout routine added yet. Go to <a href="/wger.html" style="color:#1976d2;">Wger</a> to add exercises.</div>`;
+      document.getElementById('workouts').innerHTML = workoutHTML;
+
+      // Fetch meal plan from backend (per user)
+      const mealPlanRes = await fetch(`/api/mealplan?userId=${userId}`);
+      const mealPlan = await mealPlanRes.json();
+
+      const mealHTML = mealPlan.length
+        ? mealPlan.map(m =>
+            `<div class="card">
+              <h3><i class="fas fa-utensils"></i> ${m.title}</h3>
+              <div><b>Day:</b> ${m.day || ''} &nbsp; <b>Meal:</b> ${m.meal || ''}</div>
+              ${m.image ? `<img src="${m.image}" alt="${m.title}" style="width:100px;border-radius:8px;margin:8px 0;">` : ''}
+              <button class="view-details-btn" data-id="${m.id || ''}" data-title="${m.title}">View Details</button>
+              ${m.source_url ? `<a href="${m.source_url}" target="_blank">View Recipe</a>` : ''}
+            </div>`
+          ).join('')
+        : `<div style="color:#888;">No meal plan added yet. Go to <a href="/spoonacular.html" style="color:#1976d2;">Spoonacular</a> to add meals.</div>`;
+      document.getElementById('meals').innerHTML = mealHTML;
+
+      // Add event listeners for details buttons
+      document.querySelectorAll('.view-details-btn').forEach(btn => {
+        btn.onclick = function() {
+          // Try to get the recipe ID from the meal object, fallback to searching by title
+          const mealTitle = btn.getAttribute('data-title');
+          // Try to find the recipe ID from lastResults (if available)
+          let recipeId = btn.getAttribute('data-id');
+          if (!recipeId && window.lastResults) {
+            const found = window.lastResults.find(r => r.title === mealTitle);
+            if (found) recipeId = found.id;
+          }
+          if (recipeId) {
+            showRecipeModal(recipeId);
+          } else {
+            alert('Recipe details not available. Try searching for this meal in Spoonacular.');
+          }
+        };
+      });
+
+      await loadFavorites();
+    }
+
+    async function saveQuote() {
+      await saveFavorite('quote', window.currentQuote);
+    }
+
+    async function saveFavorite(type, item) {
+      const userId = localStorage.getItem('userId');
+      // Ensure item is an object
+      if (typeof item === 'string') {
+        try { item = JSON.parse(item); } catch { item = { q: item, a: '' }; }
+      }
+      let data = await fetch(`/api/favorites?userId=${userId}`);
+      data = await data.json();
+      if (!data[type]) data[type] = [];
+      data[type].push(item);
+      await fetch('/api/favorites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, favorites: data })
+      });
+      alert(`${type} saved!`);
+      await loadFavorites();
+    }
+
+    async function loadFavorites() {
+      try {
+        const userId = localStorage.getItem('userId');
+        let data = await fetch(`/api/favorites?userId=${userId}`);
+        if (!data.ok) {
+          throw new Error('Failed to fetch favorites');
+        }
+        data = await data.json();
+        let html = "";
+
+        if (data.quote && Array.isArray(data.quote) && data.quote.length) {
+          html += `
+            <h4>QUOTES</h4>
+            <table class="fav-table">
+              <thead>
+                <tr>
+                  <th style="width:60%;">Quote</th>
+                  <th style="width:25%;">Author</th>
+                  <th style="width:15%;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.quote.map((q, idx) => `
+                  <tr>
+                    <td style="font-style:italic;">"${q.q || q.text || q.content || q.quote || ''}"</td>
+                    <td>${q.a || q.author || q.name || ''}</td>
+                    <td>
+                      <button onclick="removeFavorite('quote', ${idx})" style="background:#e74c3c;color:#fff;border:none;border-radius:5px;padding:3px 10px;cursor:pointer;">Remove</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+
+        // Other favorites (workout, meal, etc.) as lists
+        html += Object.entries(data)
+          .filter(([type]) => type !== 'quote')
+          .map(([type, items]) =>
+            `<h4>${type.toUpperCase()}</h4><ul>` +
+            items.map(i => `<li>${i.name || i.title || i.q}</li>`).join('') +
+            `</ul>`
+          ).join('');
+
+        document.getElementById('favorites').innerHTML = html || 'No favorites yet.';
+      } catch (error) {
+        console.error('Error loading favorites:', error);
+        document.getElementById('favorites').innerHTML = '<div style="color:red;">Failed to load favorites. Please try again.</div>';
+      }
+    }
+
+    // Remove favorite by index and type
+    async function removeFavorite(type, idx) {
+      const userId = localStorage.getItem('userId');
+      let data = await fetch(`/api/favorites?userId=${userId}`);
+      data = await data.json();
+      if (data[type]) {
+        data[type].splice(idx, 1);
+        await fetch('/api/favorites', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, favorites: data })
+        });
+        await loadFavorites();
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('userId');
+      window.location.href = 'login.html';
+    }
+
+    function showRecipeModal(recipeId) {
+      // Remove any existing modal
+      const oldModal = document.getElementById('modal-overlay');
+      if (oldModal) oldModal.remove();
+
+      // Show loading modal
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.id = 'modal-overlay';
+      overlay.innerHTML = `<div class="modal-content"><div>Loading...</div></div>`;
+      document.body.appendChild(overlay);
+
+      fetch(`/api/recipe/${recipeId}`)
+        .then(res => res.json())
+        .then(data => {
+          let nutritionHtml = '';
+          if (data.nutrition && data.nutrition.nutrients) {
+            nutritionHtml = `<h3>Nutrition</h3><table class='nutrition-table'><tr><th>Name</th><th>Amount</th></tr>` +
+              data.nutrition.nutrients.slice(0, 6).map(n => `<tr><td>${n.name}</td><td>${n.amount} ${n.unit}</td></tr>`).join('') +
+              `</table>`;
+          }
+          let ingredientsHtml = '';
+          if (data.extendedIngredients) {
+            ingredientsHtml = `<h3>Ingredients</h3><ul>` +
+              data.extendedIngredients.map(i => `<li>${i.original}</li>`).join('') + `</ul>`;
+          }
+          let instructionsHtml = '';
+          if (data.instructions) {
+            instructionsHtml = `<h3>Instructions</h3><div style='white-space:pre-line;'>${data.instructions}</div>`;
+          } else if (data.analyzedInstructions && data.analyzedInstructions.length) {
+            instructionsHtml = `<h3>Instructions</h3><ol>` +
+              data.analyzedInstructions[0].steps.map(s => `<li>${s.step}</li>`).join('') + `</ol>`;
+          }
+          overlay.innerHTML = `<div class="modal-content">
+            <button class='close-btn' onclick='document.getElementById("modal-overlay").remove()'>Close</button>
+            <h2>${data.title}</h2>
+            <img src="${data.image}" alt="${data.title}">
+            ${ingredientsHtml}
+            ${instructionsHtml}
+            ${nutritionHtml}
+          </div>`;
+        })
+        .catch(() => {
+          overlay.innerHTML = `<div class="modal-content"><button class='close-btn' onclick='document.getElementById("modal-overlay").remove()'>Close</button><div style='color:red;'>Failed to load recipe details.</div></div>`;
+        });
+    }
+
+    window.onload = () => {
+      // Removed localStorage.getItem('darkMode') check
+      loadDashboard();
+    };
+  </script>
+</body>
+</html>

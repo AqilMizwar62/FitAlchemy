@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Workout Routine Customizer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      background-attachment: fixed;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .nav {
+      width: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 64px;
+    }
+
+    .nav ul {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+      margin: 0 auto;
+      padding: 0;
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+
+    .nav a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 18px 24px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .nav a::after {
+      content: '';
+      position: absolute;
+      bottom: 14px;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: #ffffff;
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .nav a:hover::after,
+    .nav a.active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      padding: 8px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.3px;
+      margin-right: 32px;
+    }
+
+    .nav-logout-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.05);
+    }
+
+    .centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 40px;
+      margin-bottom: 40px;
+      width: 100%;
+    }
+
+    .tagline {
+      color: #ffffff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 28px;
+      text-align: center;
+      margin-top: 40px;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      padding: 20px;
+      width: 100%;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+    }
+
+    h1,
+    h2 {
+      color: #2d3748;
+      margin-bottom: 20px;
+      letter-spacing: -0.3px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      justify-content: center;
+      margin-bottom: 48px;
+      padding: 0 16px;
+    }
+
+    .exercise {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      width: 340px;
+      height: auto;
+      min-height: 580px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      padding: 24px;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .exercise:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(102, 126, 234, 0.2);
+    }
+
+    .exercise img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #f8f9fa;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .exercise img:hover {
+      transform: scale(1.02);
+    }
+
+    .category-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+    }
+
+    .equipment {
+      font-size: 0.9rem;
+      color: #4a5568;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .exercise h3 {
+      margin: 0 0 10px 0;
+      color: #1a202c;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.3;
+    }
+
+    .exercise p {
+      color: #2d3748;
+      font-size: 1.05rem;
+      margin-bottom: 12px;
+      margin-top: 0;
+      min-height: 32px;
+      white-space: pre-line;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .custom-fields {
+      margin-top: 16px;
+      width: 100%;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .custom-fields label {
+      display: block;
+      margin-bottom: 8px;
+      color: #2d3748;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .custom-fields input,
+    .custom-fields select {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 1rem;
+      background: #ffffff;
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .custom-fields input:focus,
+    .custom-fields select:focus {
+      border-color: #667eea;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      outline: none;
+    }
+
+    #routine-list {
+      margin: 28px auto;
+      padding: 0;
+      max-width: 520px;
+      width: 92vw;
+    }
+
+    #routine-list li {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 12px 0;
+      padding: 16px 20px;
+      border-radius: 10px;
+      list-style: none;
+      color: #ffffff;
+      font-size: 1.05rem;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      transition: all 0.3s ease;
+      line-height: 1.5;
+    }
+
+    #routine-list li:hover {
+      transform: translateX(4px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .spacer {
+      flex: 1 1 auto;
+      width: 100%;
+    }
+
+    .add-to-routine-btn {
+      margin-top: 16px;
+      width: 100%;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+      letter-spacing: 0.3px;
+      display: block;
+    }
+
+    .add-to-routine-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .read-more {
+      color: #667eea;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-bottom: 8px;
+      display: inline-block;
+      transition: all 0.3s ease;
+    }
+
+    .read-more:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+
+    .remove-btn {
+      background: linear-gradient(135deg, #ef5350 0%, #f5576c 100%);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 12px;
+      box-shadow: 0 2px 8px rgba(239, 83, 80, 0.25);
+      transition: all 0.3s ease;
+      letter-spacing: 0.2px;
+    }
+
+    .remove-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(239, 83, 80, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        gap: 20px;
+      }
+
+      .exercise {
+        width: 98vw;
+        min-width: unset;
+        padding: 20px;
+      }
+
+      #routine-list {
+        max-width: 98vw;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        gap: 12px;
+      }
+
+      .exercise {
+        width: 99vw;
+        padding: 16px;
+        min-height: auto;
+      }
+
+      .exercise img {
+        height: 120px;
+      }
+
+      #routine-list {
+        max-width: 99vw;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <ul>
+      <li><a href="/dashboard.html" >Home</a></li>
+      <li><a href="/wger.html" class="active">Wger</a></li>
+      <li><a href="/spoonacular.html">Spoonacular</a></li>
+    </ul>
+    <button onclick="logout()" class="nav-logout-btn">Logout</button>
+  </nav>
+
+  <div class="tagline">
+    💪 Your workout, your way — Start customizing now!
+  </div>
+
+  <div class="centered">
+    <h1>Your Workout Routine</h1>
+    <ul id="routine-list"></ul>
+    <button id="save-routine-btn" style="margin-top:18px;font-size:1.1em;font-weight:700;background:linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:#fff;border:none;border-radius:8px;padding:14px 32px;cursor:pointer;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(102, 126, 234, 0.3);letter-spacing:1px;">Save Workout Routine</button>
+  </div>
+
+  <div class="centered">
+    <label for="category-filter" style="color:#2d3748;font-weight:600;font-size:1.1rem;margin-bottom:8px;">Filter by Category:</label>
+    <select id="category-filter" style="font-size:1em;padding:6px 12px;border-radius:6px;border:1.5px solid #b0bec5;">
+      <option value="">All</option>
+      <option value="Chest">Chest</option>
+      <option value="Back">Back</option>
+      <option value="Legs">Legs</option>
+      <option value="Shoulders">Shoulders</option>
+      <option value="Arms">Arms</option>
+      <option value="Abs">Abs</option>
+    </select>
+  </div>
+
+  <div class="centered">
+    <h2>Exercises</h2>
+    <div id="exercise-list" class="container"></div>
+  </div>
+
+<script>
+// Redirect to login if not logged in
+if (localStorage.getItem('loggedIn') !== 'true') {
+  window.location.href = 'login.html';
+}
+
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+async function loadExercises() {
+  const category = document.getElementById('category-filter')?.value || '';
+  let url = '/api/exercises';
+  if (category) {
+    url += `?category=${encodeURIComponent(category)}`;
+  }
+  const res = await fetch(url);
+  const exercises = await res.json();
+  const container = document.getElementById('exercise-list');
+  container.innerHTML = '';
+
+  const maxDescLength = 180;
+
+  exercises.forEach((ex, idx) => {
+    const fullDesc = ex.description ? ex.description.replace(/<[^>]*>/g, '') : 'No description available.';
+    const shortDesc = fullDesc.length > maxDescLength
+      ? fullDesc.slice(0, maxDescLength) + '...'
+      : fullDesc;
+
+    const div = document.createElement('div');
+    div.className = 'exercise';
+    div.innerHTML = `
+      <span class="category-badge">${ex.category}</span>
+      <img src="${ex.image || 'https://via.placeholder.com/300x160?text=No+Image'}" alt="exercise image"
+           onerror="this.onerror=null;this.src='https://via.placeholder.com/300x160?text=No+Image';">
+      <h3>${ex.name}</h3>
+      <div class="equipment"><strong>Equipment:</strong> ${ex.equipment && ex.equipment.length ? ex.equipment.join(', ') : 'None'}</div>
+      <p class="desc" id="desc${idx}">${shortDesc}</p>
+      ${fullDesc.length > maxDescLength ? `<a href="#" class="read-more" data-idx="${idx}">Read More</a>` : ''}
+      <div class="custom-fields" style="margin-bottom:10px;">
+        <label>Day:
+          <select name="day">
+            ${days.map(day => `<option value="${day}">${day}</option>`).join('')}
+          </select>
+        </label><br>
+        <label>Reps:
+          <input type="number" name="reps" min="1" max="100" value="10">
+        </label>
+      </div>
+      <div class="spacer"></div>
+      <button class="add-to-routine-btn">Add to Workout Routine</button>
+    `;
+
+    // Read More popup logic
+    if (fullDesc.length > maxDescLength) {
+      div.querySelector('.read-more').addEventListener('click', function(e) {
+        e.preventDefault();
+        const overlay = document.createElement('div');
+        overlay.style.position = 'fixed';
+        overlay.style.top = 0;
+        overlay.style.left = 0;
+        overlay.style.width = '100vw';
+        overlay.style.height = '100vh';
+        overlay.style.background = 'rgba(0,0,0,0.5)';
+        overlay.style.display = 'flex';
+        overlay.style.alignItems = 'center';
+        overlay.style.justifyContent = 'center';
+        overlay.style.zIndex = 9999;
+
+        const popup = document.createElement('div');
+        popup.style.background = '#fff';
+        popup.style.borderRadius = '14px';
+        popup.style.padding = '32px 28px';
+        popup.style.maxWidth = '480px';
+        popup.style.width = '90vw';
+        popup.style.boxShadow = '0 8px 32px rgba(25,118,210,0.18)';
+        popup.style.position = 'relative';
+        popup.style.maxHeight = '80vh';
+        popup.style.overflowY = 'auto';
+
+        const closeBtn = document.createElement('button');
+        closeBtn.textContent = 'Close';
+        closeBtn.style.position = 'absolute';
+        closeBtn.style.top = '16px';
+        closeBtn.style.right = '20px';
+        closeBtn.style.background = '#667eea';
+        closeBtn.style.color = '#fff';
+        closeBtn.style.border = 'none';
+        closeBtn.style.borderRadius = '6px';
+        closeBtn.style.padding = '6px 16px';
+        closeBtn.style.fontWeight = '600';
+        closeBtn.style.cursor = 'pointer';
+        closeBtn.onclick = () => document.body.removeChild(overlay);
+
+        popup.innerHTML = `
+          <h3 style="color:#1976d2;margin-top:0;">${ex.name}</h3>
+          <div style="margin-bottom:12px;"><strong>Category:</strong> ${ex.category}</div>
+          <div style="margin-bottom:12px;"><strong>Equipment:</strong> ${ex.equipment && ex.equipment.length ? ex.equipment.join(', ') : 'None'}</div>
+          <div style="white-space:pre-line; color:#444; font-size:1.07em;">${fullDesc}</div>
+        `;
+        popup.appendChild(closeBtn);
+        overlay.appendChild(popup);
+
+        overlay.addEventListener('click', function(ev) {
+          if (ev.target === overlay) document.body.removeChild(overlay);
+        });
+
+        document.body.appendChild(overlay);
+      });
+    }
+
+    // Add to Workout Routine button logic
+    div.querySelector('.add-to-routine-btn').onclick = async function() {
+      const customFields = div.querySelector('.custom-fields');
+      const day = customFields.querySelector('select[name="day"]').value;
+      const reps = customFields.querySelector('input[name="reps"]').value;
+
+      // 1. Fetch current routine
+      const userId = localStorage.getItem('userId');
+      const routineRes = await fetch(`/api/routine?userId=${userId}`);
+      const routine = await routineRes.json();
+      if (!Array.isArray(routine)) {
+        document.getElementById('workouts').innerHTML = '<div style="color:red;">Failed to load your workout routine.</div>';
+        return;
+      }
+
+      // 2. Add new exercise (INCLUDE IMAGE)
+      routine.push({
+        name: ex.name,
+        description: ex.description ? ex.description.replace(/<[^>]*>/g, '') : '',
+        day: day,
+        reps: reps,
+        category: ex.category || '',
+        image: ex.image || null
+      });
+
+      // 3. Save updated routine
+      await fetch('/api/routine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, routine })
+      });
+
+      loadRoutine();
+    };
+
+    container.appendChild(div);
+  });
+}
+
+async function loadRoutine() {
+  const userId = localStorage.getItem('userId');
+  const res = await fetch(`/api/routine?userId=${userId}`);
+  const routine = await res.json();
+  const list = document.getElementById('routine-list');
+  list.innerHTML = '';
+  routine.forEach((ex, idx) => {
+    const day = ex.day && ex.day !== 'undefined' ? ex.day : 'Day';
+    const name = ex.name && ex.name !== 'undefined' ? ex.name : 'Exercise';
+    const category = ex.category && ex.category !== 'undefined' ? ex.category : 'Category';
+    const reps = ex.reps && ex.reps !== 'undefined' ? ex.reps : 'Reps';
+    const repsText = reps && reps !== 'Reps' ? `${reps} reps` : '';
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span style="flex:1 1 auto; font-weight: 700;">
+        ${day} - ${name} (${ex.category})${repsText ? ' - ' + repsText : ''}
+      </span>
+      <button class="remove-btn">Remove</button>
+    `;
+    li.querySelector('.remove-btn').onclick = async function() {
+      routine.splice(idx, 1);
+      await fetch('/api/routine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, routine })
+      });
+      loadRoutine();
+    };
+    list.appendChild(li);
+  });
+}
+
+document.getElementById('save-routine-btn').onclick = async function() {
+  // Get the current routine
+  const userId = localStorage.getItem('userId');
+  const res = await fetch(`/api/routine?userId=${userId}`);
+  const routine = await res.json();
+
+  // Save the routine (re-post to backend)
+  await fetch('/api/routine', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userId, routine })
+  });
+
+  // Show popup notification
+  const popup = document.createElement('div');
+  popup.textContent = "Workout added successfully!";
+  popup.style.position = "fixed";
+  popup.style.top = "32px";
+  popup.style.left = "50%";
+  popup.style.transform = "translateX(-50%)";
+  popup.style.background = "linear-gradient(135deg, #667eea 0%, #764ba2 100%)";
+  popup.style.color = "#fff";
+  popup.style.fontWeight = "700";
+  popup.style.fontSize = "1.15em";
+  popup.style.padding = "18px 36px";
+  popup.style.borderRadius = "12px";
+  popup.style.boxShadow = "0 6px 20px rgba(102, 126, 234, 0.3)";
+  popup.style.zIndex = "9999";
+  popup.style.transition = "opacity 0.3s";
+  document.body.appendChild(popup);
+
+  setTimeout(() => {
+    popup.style.opacity = "0";
+    setTimeout(() => document.body.removeChild(popup), 400);
+  }, 1800);
+};
+
+window.onload = function() {
+  loadExercises();
+  loadRoutine();
+  document.getElementById('category-filter').addEventListener('change', loadExercises);
+};
+
+// Logout function
+function logout() {
+  localStorage.removeItem('loggedIn');
+  localStorage.removeItem('userId');
+  window.location.href = 'login.html';
+}
+</script>
+</body>
+</html>
